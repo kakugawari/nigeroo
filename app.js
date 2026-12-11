@@ -154,7 +154,7 @@ function end(all){
 
 /* タイトル: ドラムリール (上下に回して、真ん中の枠に止まったものをえらぶ) */
 const REELS={pc:{el:$('rPc'),list:PIECES.map(p=>[p[0],p[1]])},rl:{el:$('rRl'),list:RULES.map(r=>[r[0],r[1]])},tm:{el:$('rTm'),list:TIMES.map(t=>[t[0],t[1]])}};
-const RH=40;
+const RH=52; /* styles.css の .reels --h と同じ */
 function reelBuild(k){const R=REELS[k];R.el.innerHTML='<div class="pad"></div>'+R.list.map((x,i)=>`<div class="it" role="option" data-i="${i}">${x[1]}</div>`).join('')+'<div class="pad"></div>'}
 function reelLook(k){const R=REELS[k],top=R.el.scrollTop;R.el.querySelectorAll('.it').forEach((it,i)=>{const d=Math.max(-2,Math.min(2,(i*RH-top)/RH)),a=Math.abs(d);it.style.transform=`rotateX(${-d*28}deg) scale(${1-a*.1})`;it.style.opacity=1-a*.45})}
 function reelTo(k,smooth){const R=REELS[k],i=Math.max(0,R.list.findIndex(x=>x[0]===st[k]));R.el.scrollTo({top:i*RH,behavior:smooth?'smooth':'auto'});reelMark(k,i);reelLook(k)}

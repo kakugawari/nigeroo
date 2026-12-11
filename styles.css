@@ -36,16 +36,19 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .ttop{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:6px}
 .glass{background:#1a1130b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #fff1d64d}
 /* ドラムリール: 上下に回して止まったところがえらんだもの */
-.reels{display:grid;grid-template-columns:1.1fr 1.35fr 1fr;gap:6px;background:#1a1130cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #fff1d64d;border-radius:18px;padding:8px 8px 10px}
+.reels{--h:52px;display:grid;grid-template-columns:1.5fr 1.3fr .95fr;gap:6px;background:#1a1130cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #fff1d64d;border-radius:18px;padding:8px 8px 10px}
 .rcol{min-width:0;transition:opacity .25s}.rcol.off{opacity:.3;pointer-events:none}
-.rlab{font-size:12px;font-weight:800;color:var(--mute);text-align:center;margin-bottom:4px}
-.reel{--h:40px;position:relative;height:calc(var(--h)*3);overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;perspective:260px;border-radius:12px;background:linear-gradient(180deg,#0c0718,#2a1d45 50%,#0c0718);-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.rlab{font-size:13px;font-weight:800;color:var(--mute);text-align:center;margin-bottom:4px}
+.reel{position:relative;height:calc(var(--h)*3);overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;perspective:260px;border-radius:12px;background:linear-gradient(180deg,#0c0718,#2a1d45 50%,#0c0718);-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
 .reel::-webkit-scrollbar{display:none}
 .reel .pad{height:var(--h)}
 .reel .it{height:var(--h);display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-weight:800;font-size:16px;white-space:nowrap;color:var(--mute);transform-origin:50% 50%;cursor:pointer;user-select:none;-webkit-user-select:none}
-.reel .it.on{color:var(--cream);font-size:17px}
+.reel .it.on{color:var(--cream);font-size:19px}
+/* 相手の駒のリールはとくに大きく、駒の字らしい明朝で */
+.big .reel .it{font:800 22px/1 "Shippori Mincho B1",serif}
+.big .reel .it.on{font-size:28px;color:#ffe1a6;text-shadow:0 2px 0 #0008}
 .rcol{position:relative}
-.rcol::after{content:"";position:absolute;left:2px;right:2px;bottom:calc(40px + 0px);height:40px;border-top:2px solid #ffd88a;border-bottom:2px solid #ffd88a;border-radius:6px;pointer-events:none;box-shadow:0 0 10px #ffd88a44}
+.rcol::after{content:"";position:absolute;left:2px;right:2px;bottom:var(--h);height:var(--h);border-top:2px solid #ffd88a;border-bottom:2px solid #ffd88a;border-radius:6px;pointer-events:none;box-shadow:0 0 10px #ffd88a44}
 .sheet{position:fixed;inset:0;z-index:30;background:#0a0618b3;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
 .sheet .setup{width:100%;max-width:480px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 .sheet h2{margin:0;font-size:18px}
