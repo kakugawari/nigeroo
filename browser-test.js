@@ -168,15 +168,16 @@ async function run() {
         check: window.Core.hitters(s.B, s.K).length,
         mood: king.dataset.mood, kingImg: king.naturalWidth,
         piece: !!document.querySelector('#grid .c.me .pc.k'),
-        h: document.getElementById('playS').scrollHeight
+        h: Math.ceil(document.querySelector('#playS .dock').getBoundingClientRect().bottom + window.scrollY)
       };
     });
     ok(p0.cells === 81, `盤が 81 マス (${p0.cells})`);
     ok(p0.enemies === 1 && p0.check > 0, `相手の駒 1 枚で王手がかかっている (${p0.enemies} 枚 / 王手 ${p0.check})`);
     ok(p0.piece, '自分の王将の駒が盤にある');
     ok(p0.mood === 'chk' && p0.kingImg > 0, `王手で名人がおどろきの絵になる (${p0.mood} / 幅 ${p0.kingImg})`);
-    // 上の安全域 59・下 34 (iPhone 16 Plus) を足しても、プレイ画面が画面の高さ 932 に収まる
-    ok(p0.h + 59 + 34 <= 932, `プレイ画面が 1 画面に収まる (${p0.h} + 安全域 93)`);
+    // 画面の中身 (下のメーターまで) に、上の安全域 59・下 34 (iPhone 16 Plus) を足しても、画面の高さ 932 に収まる
+    // (.wrap は min-height:100vh なので scrollHeight では測れない)
+    ok(p0.h + 59 + 34 <= 932, `プレイ画面が 1 画面に収まる (下端 ${p0.h} + 安全域 93)`);
     await g.evaluate(() => document.fonts.ready);
     ok(await g.evaluate(() => document.fonts.check('20px Koma', '角王')), '駒の字 (Zen Antique) が読みこめる');
 
