@@ -130,22 +130,94 @@ async function run() {
     ok(/^#[0-9a-f]{6}$/i.test(bar.theme), `帯の色 (theme-color) が決めてある (${bar.theme})`);
 
     // ------------------------------------------------ ここにアプリごとの確認を足す
-    section('アプリの操作');
-    if (!(await phone.locator('#btnAction').count())) {
-      skip('雛形のボタンが無い (アーティファクトから取り込んだ)。アプリに合わせた確認をここに書く');
-    } else {
-    await phone.locator('#btnAction').tap();
-    await phone.waitForTimeout(120);
-    const after = await phone.evaluate(() => ({
-      count: window.__app.state().count,
-      shown: document.getElementById('result').textContent
-    }));
-    ok(after.count === 1 && after.shown !== '—', `ボタンを押すと結果が出る (${after.shown})`);
+    section('アプリの操作 (iPhone 16 Plus の大きさ 430x932)');
+    const big = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const g = await big.newPage();
+    g.on('pageerror', (e) => errors.push('ゲーム: ' + e.message));
+    g.on('console', (m) => { if (m.type() === 'error') errors.push('ゲーム: ' + m.text()); });
+    await g.goto(URL, { waitUntil: 'load' });
 
-    // 押した直後に表示が飛ばないか (CSS アニメーションの上書き事故よけ)
-    const jump = await measureJump(phone, '#result', 'document.getElementById("btnAction").click()');
-    ok(jump < 12, `押した直後に表示が飛ばない (最大ずれ ${jump}px)`);
+    // タイトル: 使う人の描いた絵が背景に出て、あそぶボタンが画面の中にある
+    const t = await g.evaluate(async () => {
+      const bg = getComputedStyle(document.getElementById('titleS')).backgroundImage;
+      const r = document.getElementById('start').getBoundingClientRect();
+      const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = 'title.jpg'; });
+      return { bg, bottom: r.bottom, img };
+    });
+    ok(/title\.jpg/.test(t.bg) && t.img > 0, `タイトルの絵が読みこめる (幅 ${t.img})`);
+    ok(t.bottom <= 932 - 34, `あそぶボタンが下の安全域より上にある (下端 ${Math.round(t.bottom)})`);
+
+    // 設定: ボタンで開いて、駒をえらんで閉じる
+    await g.locator('#cfg').tap();
+    ok(await g.locator('#setS').isVisible(), '設定が開く');
+    await g.locator('[data-p="kaku"]').tap();
+    await g.locator('[data-r="life"]').tap();
+    await g.locator('#setOk').tap();
+    ok(!(await g.locator('#setS').isVisible()), '設定が閉じる');
+    ok((await g.locator('#cfgT').textContent()).startsWith('角'), `えらんだ駒がボタンに出る (${await g.locator('#cfgT').textContent()})`);
+
+    // あそぶ → 3・2・1 のあと王手
+    await g.locator('#start').tap();
+    await g.waitForFunction(() => window.__app.state().playing && !window.__app.state().busy, null, { timeout: 6000 });
+    const p0 = await g.evaluate(() => {
+      const s = window.__app.state();
+      const king = document.getElementById('king');
+      return {
+        cells: document.querySelectorAll('#grid .c').length,
+        enemies: s.B.filter((q) => q && q.e).length,
+        check: window.Core.hitters(s.B, s.K).length,
+        mood: king.dataset.mood, kingImg: king.naturalWidth,
+        piece: !!document.querySelector('#grid .c.me .pc.k'),
+        h: document.getElementById('playS').scrollHeight
+      };
+    });
+    ok(p0.cells === 81, `盤が 81 マス (${p0.cells})`);
+    ok(p0.enemies === 1 && p0.check > 0, `相手の駒 1 枚で王手がかかっている (${p0.enemies} 枚 / 王手 ${p0.check})`);
+    ok(p0.piece, '自分の王将の駒が盤にある');
+    ok(p0.mood === 'chk' && p0.kingImg > 0, `王手で名人がおどろきの絵になる (${p0.mood} / 幅 ${p0.kingImg})`);
+    // 上の安全域 59・下 34 (iPhone 16 Plus) を足しても、プレイ画面が画面の高さ 932 に収まる
+    ok(p0.h + 59 + 34 <= 932, `プレイ画面が 1 画面に収まる (${p0.h} + 安全域 93)`);
+    await g.evaluate(() => document.fonts.ready);
+    ok(await g.evaluate(() => document.fonts.check('20px Koma', '角王')), '駒の字 (Zen Antique) が読みこめる');
+
+    // 見張り: 線と点は駒の下に出す。点にふちがつくと 1 マスより大きい丸になり、王将が隠れた (2026-12-11)
+    const layer = await g.evaluate(() => ({
+      beam: Number(getComputedStyle(document.getElementById('beam')).zIndex),
+      pc: Number(getComputedStyle(document.querySelector('#grid .pc')).zIndex)
+    }));
+    ok(layer.beam < layer.pc, `線や点は駒より下に描く (線 ${layer.beam} / 駒 ${layer.pc})`);
+
+    // にげる: 利きのないマスをタップ
+    const E = await g.evaluate(() => { const s = window.__app.state(); return window.Core.nbrs(s.K).find((x) => window.Core.safe(s.B, s.K, x)); });
+    await g.locator(`#grid .c[data-i="${E}"]`).tap();
+    await g.waitForTimeout(150);
+    const p1 = await g.evaluate(() => ({
+      esc: window.__app.state().esc, mood: document.getElementById('king').dataset.mood,
+      dots: document.querySelectorAll('#beam circle').length,
+      kingOn: !!document.querySelector('#grid .c.me .pc.k')
+    }));
+    ok(p1.esc === 1 && p1.mood === 'ok', `にげるとセーフになり、名人が笑う (${p1.esc} 回 / ${p1.mood})`);
+    ok(p1.dots === 0 && p1.kingOn, `にげた後、王将の上に丸を出さない (点 ${p1.dots} 個)`);
+    await g.waitForFunction(() => !window.__app.state().busy && window.__app.state().n === 2, null, { timeout: 4000 });
+    ok(true, '次は相手の駒が 2 枚になる');
+
+    // まちがえる: 利いているマスをタップ → ライフが減り、赤い線が出る (点はふち無し)
+    const bad = await g.evaluate(() => { const s = window.__app.state(); return window.Core.nbrs(s.K).find((x) => !window.Core.safe(s.B, s.K, x) && !(s.B[x] && s.B[x].me)); });
+    if (bad === undefined) skip('この問題には、まちがえられるマスが無かった');
+    else {
+      await g.locator(`#grid .c[data-i="${bad}"]`).tap();
+      await g.waitForTimeout(150);
+      const p2 = await g.evaluate(() => {
+        const dot = document.querySelector('#beam circle');
+        return { life: window.__app.state().life, mood: document.getElementById('king').dataset.mood, stroke: dot ? getComputedStyle(dot).stroke : 'なし', kingOn: !!document.querySelector('#grid .c.me .pc.k') };
+      });
+      ok(p2.life === 2 && p2.mood === 'oops', `まちがえるとライフが 1 減り、名人が頭をかく (${p2.life} / ${p2.mood})`);
+      ok(p2.stroke === 'none', `線の先の点にふちがつかない (${p2.stroke})`);
+      ok(p2.kingOn, 'まちがえても王将は盤に見えている');
     }
+    await g.locator('#toTitle').tap();
+    ok(await g.locator('#titleS').isVisible(), 'タイトルへ戻れる');
+    await big.close();
 
     // ------------------------------------------------ 明るい画面・暗い画面
     section('明るい画面と暗い画面');
