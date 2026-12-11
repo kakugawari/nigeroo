@@ -20,26 +20,28 @@
 <!-- タイトル -->
 <div class="wrap title" id="titleS">
   <h1 class="vh">にげろ！王将くん</h1>
+  <div class="ttop"><button class="sm glass" id="howB">？ あそびかた</button><button class="sm glass" id="snd">音 ON</button></div>
   <div class="tbot">
-    <div class="hi"><div><small>ハイスコア</small><b id="hiN">-</b></div><div><small>称号</small><b id="hiT">-</b></div></div>
-    <button class="cfg" id="cfg"><span><small>相手の駒・ルール</small><br><b id="cfgT">-</b></span><em>かえる ▸</em></button>
+    <div class="reels" id="reels">
+      <div class="rcol big"><div class="rlab">相手の駒</div><div class="reel" id="rPc" data-k="pc" role="listbox" aria-label="相手の駒"></div></div>
+      <div class="rcol"><div class="rlab">ルール</div><div class="reel" id="rRl" data-k="rl" role="listbox" aria-label="ルール"></div></div>
+      <div class="rcol" id="rTmC"><div class="rlab">1問の時間</div><div class="reel" id="rTm" data-k="tm" role="listbox" aria-label="1問の時間"></div></div>
+    </div>
     <button class="play-btn" id="start">あそぶ！</button>
-    <div class="trow"><button class="sm" id="snd" style="background:#1a1130cc">音 ON</button></div>
+    <div class="hi"><div><small>ハイスコア</small><b id="hiN">-</b></div><div><small>称号</small><b id="hiT">-</b></div></div>
   </div>
   <div class="sheet hide" id="setS">
-  <div class="setup" role="dialog" aria-label="せってい">
-    <h2>せってい</h2>
-    <div class="lab">相手の駒</div><div class="chips" id="pcs"></div>
-    <div class="lab">ルール</div><div class="chips" id="rls"></div>
-    <div class="lab" id="tmsL">1問の時間</div><div class="chips" id="tms"></div>
-    <details><summary>あそびかた</summary><ul>
+  <div class="setup" role="dialog" aria-label="あそびかた">
+    <h2>あそびかた</h2>
+    <ul>
       <li>自分は王将1枚だけ。さかさまの相手の駒に王手をかけられているよ。</li>
       <li>王将のまわり8マスから、相手の利きがないマスをタップしてにげよう。守られていない相手の駒なら、とってにげてもOK。</li>
       <li>にげきるたびに相手の駒が1枚ふえる。何枚までよけられるかな？</li>
       <li id="ruleHelp"></li>
       <li>まちがえると、利いていた駒から赤いビームが出るよ。</li>
-    </ul></details>
-    <button class="play-btn" id="setOk" style="animation:none;min-height:54px;font-size:20px">OK</button>
+      <li>相手の駒とルールは、タイトルのリールを上下に回してえらぶよ。</li>
+    </ul>
+    <button class="play-btn" id="setOk" style="animation:none;min-height:54px;font-size:20px">とじる</button>
   </div>
   </div>
 </div>
