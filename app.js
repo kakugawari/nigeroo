@@ -167,9 +167,20 @@ Object.keys(REELS).forEach(k=>{const R=REELS[k];reelBuild(k);let t=0,raf=0;
 function titleInfo(){
   $('rTmC').classList.toggle('off',!isLife());
   $('ruleHelp').textContent=isLife()?'まちがえるか、1問の時間切れでライフが1つへる。3つなくなったらおしまい。':`${st.rl}秒でどこまでふやせるか挑戦！ まちがえると2秒へるよ。`;
-  const r=rec[recKey()];$('hiN').textContent=r?r+'枚':'-';$('hiT').textContent=r?titleOf(r)[1]:'-';
 }
 function syncTitle(){titleInfo();Object.keys(REELS).forEach(k=>reelTo(k,false))}
+/* きろく: いまのルールでの、駒ごとのいちばんいい記録 */
+function showRec(){
+  const R=RULES.find(x=>x[0]===st.rl),T=TIMES.find(x=>x[0]===st.tm),r=rec[recKey()];
+  $('recSub').textContent=pname()+'・'+R[1]+(isLife()?'・1問'+T[1]:'');
+  $('hiN').textContent=r?r+'枚':'-';$('hiT').textContent=r?titleOf(r)[1]:'-';
+  const tail='-'+st.rl+(isLife()?'-'+st.tm:'');
+  $('recList').innerHTML=PIECES.map(p=>{const v=rec[p[0]+tail];return `<span class="${p[0]===st.pc?'now':''}">${p[1]}</span><b>${v?v+'枚':'-'}</b><i>${v?titleOf(v)[1]:''}</i>`}).join('');
+  $('recS').classList.remove('hide');
+}
+$('recB').onclick=()=>{tone(700,.04);showRec()};
+$('recOk').onclick=()=>{tone(900,.04);$('recS').classList.add('hide')};
+$('recS').addEventListener('click',e=>{if(e.target.id==='recS')$('recS').classList.add('hide')});
 $('howB').onclick=()=>{tone(700,.04);$('setS').classList.remove('hide')};
 $('setOk').onclick=()=>{tone(900,.04);$('setS').classList.add('hide')};
 $('setS').addEventListener('click',e=>{if(e.target.id==='setS')$('setS').classList.add('hide')});
