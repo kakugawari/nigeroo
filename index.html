@@ -20,7 +20,7 @@
 <!-- タイトル -->
 <div class="wrap title" id="titleS">
   <h1 class="vh">にげろ！王将くん</h1>
-  <div class="ttop"><button class="sm glass" id="howB">？ あそびかた</button><button class="sm glass" id="snd">音 ON</button></div>
+  <div class="ttop"><button class="sm glass" id="recB">きろく</button><button class="sm glass" id="howB">？ あそびかた</button><button class="sm glass" id="snd">音 ON</button></div>
   <div class="tbot">
     <div class="reels" id="reels">
       <div class="rcol big"><div class="rlab">相手の駒</div><div class="reel" id="rPc" data-k="pc" role="listbox" aria-label="相手の駒"></div></div>
@@ -28,7 +28,15 @@
       <div class="rcol" id="rTmC"><div class="rlab">1問の時間</div><div class="reel" id="rTm" data-k="tm" role="listbox" aria-label="1問の時間"></div></div>
     </div>
     <button class="play-btn" id="start">あそぶ！</button>
+  </div>
+  <div class="sheet hide" id="recS">
+  <div class="setup" role="dialog" aria-label="きろく">
+    <h2>きろく</h2>
+    <div class="rsub" id="recSub">-</div>
     <div class="hi"><div><small>ハイスコア</small><b id="hiN">-</b></div><div><small>称号</small><b id="hiT">-</b></div></div>
+    <div class="rlist" id="recList"></div>
+    <button class="play-btn" id="recOk" style="animation:none;min-height:54px;font-size:20px">とじる</button>
+  </div>
   </div>
   <div class="sheet hide" id="setS">
   <div class="setup" role="dialog" aria-label="あそびかた">

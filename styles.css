@@ -31,9 +31,10 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .title{position:relative;padding:0;gap:0;overflow:hidden;background:#1b1233 url(title.jpg) center top/cover no-repeat}
 .title::after{content:"";position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,#140c2899 30%,#140c28e6 70%);pointer-events:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* ボタンは画面のいちばん下ではなく、名人の絵のすぐ下 (画面の半分あたり) に置く。背の低い画面では下へ詰める */
-.tbot{position:relative;z-index:1;margin:max(150px,min(47vh,calc(100vh - 430px))) 0 auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+/* リールとあそぶは、名人の絵の下 (画面の半分より少し下) に置く。いちばん下にはつけない。背の低い画面では下へ詰める */
+.tbot{position:relative;z-index:1;margin:max(150px,min(53vh,calc(100vh - 360px))) 0 auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .ttop{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:6px}
+.ttop .sm{min-height:34px;padding:4px 10px;font-size:13px}
 .glass{background:#1a1130b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #fff1d64d}
 /* ドラムリール: 上下に回して止まったところがえらんだもの */
 .reels{--h:52px;display:grid;grid-template-columns:1.5fr 1.3fr .95fr;gap:6px;background:#1a1130cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #fff1d64d;border-radius:18px;padding:8px 8px 10px}
@@ -52,6 +53,10 @@ button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:30;background:#0a0618b3;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
 .sheet .setup{width:100%;max-width:480px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 .sheet h2{margin:0;font-size:18px}
+.rsub{font-size:14px;font-weight:800;color:var(--mute);text-align:center}
+.rlist{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:15px;font-weight:800;align-items:center}
+.rlist span{color:var(--mute)}.rlist b{text-align:right}.rlist i{font-style:normal;font-size:13px;color:var(--mute)}
+.rlist .now{color:#ffe1a6}
 .sheet ul{margin:0;padding-left:1.2em;line-height:1.55;font-size:15px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
 .hi{display:flex;justify-content:center;gap:10px}

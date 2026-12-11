@@ -142,15 +142,18 @@ async function run() {
       const bg = getComputedStyle(document.getElementById('titleS')).backgroundImage;
       const r = document.getElementById('start').getBoundingClientRect();
       const top = document.querySelector('#titleS .tbot').getBoundingClientRect().top;
-      const hi = document.querySelector('#titleS .hi').getBoundingClientRect();
+      const rb = document.getElementById('recB').getBoundingClientRect();
+      const shown = !!document.querySelector('#titleS .tbot .hi');
       const big = document.querySelector('#rPc .it.on').getBoundingClientRect().height;
       const fs = parseFloat(getComputedStyle(document.querySelector('#rPc .it.on')).fontSize);
       const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = 'title.jpg'; });
-      return { bg, bottom: r.bottom, top, img, hiTop: hi.top, hiBottom: hi.bottom, big, fs };
+      return { bg, bottom: r.bottom, top, img, recW: rb.width, recH: rb.height, recTop: rb.top, shown, big, fs };
     });
     ok(/title\.jpg/.test(t.bg) && t.img > 0, `タイトルの絵が読みこめる (幅 ${t.img})`);
     ok(t.bottom <= 932 * 0.86, `あそぶボタンが画面の下すぎない (下端 ${Math.round(t.bottom)} / 932)`);
-    ok(t.hiTop >= t.bottom && t.hiBottom <= 932 - 34, `ハイスコアと称号はあそぶボタンの下にある (${Math.round(t.hiTop)}〜${Math.round(t.hiBottom)})`);
+    ok(!t.shown, 'タイトル画面にハイスコアと称号を出さない');
+    ok(t.recW > 0 && t.recW <= 90 && t.recH <= 40 && t.recTop < 932 * 0.2, `きろくボタンが右上に小さくある (${Math.round(t.recW)}x${Math.round(t.recH)})`);
+    ok(t.top >= 932 * 0.5, `リールとあそぶが画面の半分より下にある (上端 ${Math.round(t.top)})`);
     ok(t.big >= 50 && t.fs >= 26, `相手の駒のリールが大きい (1 行 ${Math.round(t.big)}px / 字 ${t.fs}px)`);
     ok(t.top >= 932 * 0.42, `ボタンやリールが名人の絵にかぶらない (上端 ${Math.round(t.top)})`);
 
@@ -171,6 +174,11 @@ async function run() {
     await g.waitForTimeout(700);
     ok((await onText('rPc')) === '角' && (await onText('rRl')) === 'ライフ3つ', `角・ライフ3つにもどせる (${await onText('rPc')}・${await onText('rRl')})`);
     ok(!(await g.evaluate(() => document.getElementById('rTmC').classList.contains('off'))), 'ライフ3つでは 1問の時間 のリールが使える');
+    await g.locator('#recB').tap();
+    ok(await g.locator('#recS').isVisible(), 'きろくが開く');
+    ok((await g.locator('#recList span').count()) === 7 && (await g.locator('#recSub').textContent()).startsWith('角'), `きろくに駒ごとの記録がならぶ (${await g.locator('#recSub').textContent()})`);
+    await g.locator('#recOk').tap();
+    ok(!(await g.locator('#recS').isVisible()), 'きろくが閉じる');
     await g.locator('#howB').tap();
     ok(await g.locator('#setS').isVisible(), 'あそびかたが開く');
     await g.locator('#setOk').tap();
