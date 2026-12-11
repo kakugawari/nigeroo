@@ -2,38 +2,97 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>アプリの雛形</title>
-<meta name="description" content="ビルドなしで動くアプリの雛形">
-<meta name="theme-color" content="#151a2e">
-<!-- ホーム画面に追加して開いたとき、時計や電池の帯の下まで画面を描く。
-     無いと iOS は帯の下からページを始め、帯を theme-color の板で塗る (画面のいちばん上が別の色になる)。
-     上の安全域は styles.css の env(safe-area-inset-top) で空けてある。
-     iOS は追加したときの設定を覚えているので、前に追加したアイコンは作り直さないと変わらない -->
+<meta name="description" content="王手をかわして、相手の駒が何枚になってもにげきろう。将棋の利きを練習するミニゲーム">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#22183a">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>にげろ！王将くん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
-<div id="app">
-  <header id="topbar">
-    <h1 class="title">アプリの雛形</h1>
-    <div class="topbar-actions">
-      <button type="button" id="btnAction" class="btn btn-primary">ためす</button>
-    </div>
-  </header>
+<!-- タイトル -->
+<div class="wrap title" id="titleS">
+  <h1 class="vh">にげろ！王将くん</h1>
+  <div class="tbot">
+    <div class="hi"><div><small>ハイスコア</small><b id="hiN">-</b></div><div><small>称号</small><b id="hiT">-</b></div></div>
+    <button class="cfg" id="cfg"><span><small>相手の駒・ルール</small><br><b id="cfgT">-</b></span><em>かえる ▸</em></button>
+    <button class="play-btn" id="start">あそぶ！</button>
+    <div class="trow"><button class="sm" id="snd" style="background:#1a1130cc">音 ON</button></div>
+  </div>
+  <div class="sheet hide" id="setS">
+  <div class="setup" role="dialog" aria-label="せってい">
+    <h2>せってい</h2>
+    <div class="lab">相手の駒</div><div class="chips" id="pcs"></div>
+    <div class="lab">ルール</div><div class="chips" id="rls"></div>
+    <div class="lab" id="tmsL">1問の時間</div><div class="chips" id="tms"></div>
+    <details><summary>あそびかた</summary><ul>
+      <li>自分は王将1枚だけ。さかさまの相手の駒に王手をかけられているよ。</li>
+      <li>王将のまわり8マスから、相手の利きがないマスをタップしてにげよう。守られていない相手の駒なら、とってにげてもOK。</li>
+      <li>にげきるたびに相手の駒が1枚ふえる。何枚までよけられるかな？</li>
+      <li id="ruleHelp"></li>
+      <li>まちがえると、利いていた駒から赤いビームが出るよ。</li>
+    </ul></details>
+    <button class="play-btn" id="setOk" style="animation:none;min-height:54px;font-size:20px">OK</button>
+  </div>
+  </div>
+</div>
 
-  <main id="stage">
-    <p class="lead">ここにアプリを作る。</p>
-    <p class="result" id="result">—</p>
-    <p class="note">
-      ロジックは <code>src/core.js</code> に、画面は <code>src/app.js</code> に書く。<br>
-      <code>npm test</code> でロジックを、<code>npm run test:ui</code> で画面を確かめる。
-    </p>
-  </main>
+<!-- プレイ -->
+<div class="wrap hide play" id="playS">
+  <div class="top"><button class="sm" id="toTitle">◀ タイトル</button><h1><span>にげろ！</span>王将くん</h1></div>
+  <div class="stage">
+    <div class="spot"><img class="king" id="king" data-mood="n" src="ch-n.webp" alt="名人" width="320" height="413"></div>
+    <div class="side">
+      <div class="bubble" id="msg">では、まいりましょう</div>
+      <div class="hud" id="hud">
+        <div class="hud-row">
+          <div class="cnt"><small id="pcL">相手の角</small><b><span id="cnt">1</span><i>枚</i></b></div>
+          <div><small id="midL">ライフ</small><b class="hearts" id="life">♥♥♥</b></div>
+          <div><small id="tmL">じかん</small><b id="tm">-</b></div>
+        </div>
+        <div class="tbar" id="barW"><i id="bar"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="wood" id="wood">
+    <div class="cols"><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+    <div class="rows"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>七</span><span>八</span><span>九</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="fx" id="fx"></div>
+  </div>
+  <div class="dock">
+    <div class="goal"><div class="gl"><span id="gNext">次の称号</span><b id="gLeft"></b></div><div class="bar2"><i id="gBar"></i></div></div>
+    <div class="mini">
+      <div><small>れんぞく</small><b id="mC">0</b></div>
+      <div><small>にげた回数</small><b id="mE">0</b></div>
+      <div><small>じこベスト</small><b id="mB">-</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div class="ov hide" id="result">
+  <div class="res">
+    <div class="newrec hide" id="newrec">記録更新！</div>
+    <img class="rimg" id="rImg" src="ch-over.webp" alt="" width="320" height="413">
+    <div class="why" id="rT">おしまい</div>
+    <div class="big-n"><span id="rMax">0</span><small>枚 よけた！</small></div>
+    <div class="ttl"><small>もらった称号</small><b id="rTi"></b><span id="rCm"></span></div>
+    <div class="grid4">
+      <div><small>にげた回数</small><b id="rEsc"></b></div>
+      <div><small>うっかり</small><b id="rMiss"></b></div>
+      <div><small>最大れんぞく</small><b id="rCom"></b></div>
+      <div><small>じこベスト</small><b id="rBest"></b></div>
+    </div>
+    <div class="row"><button class="ghost" id="rM">タイトルへ</button><button class="play-btn" id="rA" style="animation:none;font-size:20px">もう一回</button></div>
+  </div>
 </div>
 
 <script src="./core.js"></script>

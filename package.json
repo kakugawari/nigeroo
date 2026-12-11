@@ -1,7 +1,7 @@
 {
-  "name": "app-template",
+  "name": "nigeroo",
   "version": "1.0.0",
-  "description": "ビルドなしで動くアプリの雛形 (進め方のルールつき)",
+  "description": "にげろ！王将くん — 王手から王将をにがす、将棋の利きの練習ミニゲーム",
   "private": true,
   "scripts": {
     "start": "node serve.js",
