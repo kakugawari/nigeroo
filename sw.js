@@ -3,7 +3,7 @@
  * (キャッシュ優先にすると「直したのに古い画面が出る」。CLAUDE.md の落とし穴の表)。
  * 字 (Google Fonts) はよそのサイトなので取っておかない。つながらないときは端末の字で出る。
  * 中身を変えたら VERSION を上げる */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'nigeroo-' + VERSION;
 const CORE = [
   './', './index.html', './styles.css', './core.js', './app.js', './manifest.json',

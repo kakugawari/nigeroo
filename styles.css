@@ -22,30 +22,39 @@ body{margin:0;overflow-y:auto;overscroll-behavior:none;color:var(--ink);font:16p
   padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+.sm{border:1.5px solid var(--line);background:#ffffff10;border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;font-weight:800;white-space:nowrap}
 .hide{display:none!important}
 /* 上下の安全域 (時計の帯・下のバー) は .wrap の余白で空ける。タイトルの絵だけは帯の下まで敷く */
 .wrap{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100vh}
 
 /* タイトル画面 */
 .title{position:relative;padding:0;gap:0;overflow:hidden;background:#1b1233 url(title.jpg) center top/cover no-repeat}
-.title::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(180deg,transparent,#140c28cc 55%,#140c28f2);pointer-events:none}
+.title::after{content:"";position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,#140c2899 30%,#140c28e6 70%);pointer-events:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.tbot{position:relative;z-index:1;margin-top:auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.cfg{display:flex;align-items:center;gap:8px;border:1.5px solid #fff1d64d;background:#1a1130cc;border-radius:14px;padding:8px 12px;min-height:48px;font-weight:800;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.cfg span{flex:1;font-size:15px}.cfg small{font-size:12px;color:var(--mute)}.cfg em{font-style:normal;font-size:13px;color:var(--beam);white-space:nowrap}
-.trow{display:flex;justify-content:center}
+/* ボタンは画面のいちばん下ではなく、名人の絵のすぐ下 (画面の半分あたり) に置く。背の低い画面では下へ詰める */
+.tbot{position:relative;z-index:1;margin:max(150px,min(47vh,calc(100vh - 430px))) 0 auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.ttop{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:6px}
+.glass{background:#1a1130b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #fff1d64d}
+/* ドラムリール: 上下に回して止まったところがえらんだもの */
+.reels{display:grid;grid-template-columns:1.1fr 1.35fr 1fr;gap:6px;background:#1a1130cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #fff1d64d;border-radius:18px;padding:8px 8px 10px}
+.rcol{min-width:0;transition:opacity .25s}.rcol.off{opacity:.3;pointer-events:none}
+.rlab{font-size:12px;font-weight:800;color:var(--mute);text-align:center;margin-bottom:4px}
+.reel{--h:40px;position:relative;height:calc(var(--h)*3);overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;perspective:260px;border-radius:12px;background:linear-gradient(180deg,#0c0718,#2a1d45 50%,#0c0718);-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.reel::-webkit-scrollbar{display:none}
+.reel .pad{height:var(--h)}
+.reel .it{height:var(--h);display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-weight:800;font-size:16px;white-space:nowrap;color:var(--mute);transform-origin:50% 50%;cursor:pointer;user-select:none;-webkit-user-select:none}
+.reel .it.on{color:var(--cream);font-size:17px}
+.rcol{position:relative}
+.rcol::after{content:"";position:absolute;left:2px;right:2px;bottom:calc(40px + 0px);height:40px;border-top:2px solid #ffd88a;border-bottom:2px solid #ffd88a;border-radius:6px;pointer-events:none;box-shadow:0 0 10px #ffd88a44}
 .sheet{position:fixed;inset:0;z-index:30;background:#0a0618b3;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
 .sheet .setup{width:100%;max-width:480px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 .sheet h2{margin:0;font-size:18px}
+.sheet ul{margin:0;padding-left:1.2em;line-height:1.55;font-size:15px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
 .hi{display:flex;justify-content:center;gap:10px}
 .hi div{background:#1a1130cc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
 .hi small{display:block;font-size:12px;color:var(--mute)}.hi b{font-size:22px;white-space:nowrap}
 .setup{background:var(--panel);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 0 #0003}
-.lab{font-size:13px;font-weight:800;color:var(--mute);margin-bottom:-4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-weight:800;min-height:44px;font-size:15px}
-.chip.on{border-color:var(--cream);background:var(--cream);color:#2a1d45}
 details{background:#ffffff0a;border-radius:12px;padding:8px 12px;font-size:14px}
 summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
 details ul{margin:4px 0 2px;padding-left:1.2em;line-height:1.6}

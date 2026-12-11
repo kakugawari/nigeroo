@@ -152,26 +152,32 @@ function end(all){
   dock();$('result').classList.remove('hide');$('rA').focus();
 }
 
-/* タイトル */
-function chips(){
-  $('pcs').innerHTML=PIECES.map(p=>`<button class="chip${st.pc===p[0]?' on':''}" data-p="${p[0]}">${p[1]}</button>`).join('');
-  $('rls').innerHTML=RULES.map(r=>`<button class="chip${st.rl===r[0]?' on':''}" data-r="${r[0]}">${r[1]}</button>`).join('');
-  $('tms').innerHTML=TIMES.map(t=>`<button class="chip${st.tm===t[0]?' on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
-  $('tms').classList.toggle('hide',!isLife());$('tmsL').classList.toggle('hide',!isLife());
+/* タイトル: ドラムリール (上下に回して、真ん中の枠に止まったものをえらぶ) */
+const REELS={pc:{el:$('rPc'),list:PIECES.map(p=>[p[0],p[1]])},rl:{el:$('rRl'),list:RULES.map(r=>[r[0],r[1]])},tm:{el:$('rTm'),list:TIMES.map(t=>[t[0],t[1]])}};
+const RH=40;
+function reelBuild(k){const R=REELS[k];R.el.innerHTML='<div class="pad"></div>'+R.list.map((x,i)=>`<div class="it" role="option" data-i="${i}">${x[1]}</div>`).join('')+'<div class="pad"></div>'}
+function reelLook(k){const R=REELS[k],top=R.el.scrollTop;R.el.querySelectorAll('.it').forEach((it,i)=>{const d=Math.max(-2,Math.min(2,(i*RH-top)/RH)),a=Math.abs(d);it.style.transform=`rotateX(${-d*28}deg) scale(${1-a*.1})`;it.style.opacity=1-a*.45})}
+function reelTo(k,smooth){const R=REELS[k],i=Math.max(0,R.list.findIndex(x=>x[0]===st[k]));R.el.scrollTo({top:i*RH,behavior:smooth?'smooth':'auto'});reelMark(k,i);reelLook(k)}
+function reelMark(k,i){REELS[k].el.querySelectorAll('.it').forEach((it,j)=>{it.classList.toggle('on',j===i);it.setAttribute('aria-selected',j===i)})}
+function reelPick(k,i){const R=REELS[k];i=Math.max(0,Math.min(R.list.length-1,i));reelMark(k,i);if(st[k]!==R.list[i][0]){st[k]=R.list[i][0];tone(620+i*40,.035);save();titleInfo()}}
+Object.keys(REELS).forEach(k=>{const R=REELS[k];reelBuild(k);let t=0,raf=0;
+  R.el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;reelLook(k);const i=Math.round(R.el.scrollTop/RH);reelPick(k,i)});clearTimeout(t);t=setTimeout(()=>{reelLook(k);reelPick(k,Math.round(R.el.scrollTop/RH))},160)},{passive:true});
+  R.el.addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;reelPick(k,+it.dataset.i);reelTo(k,true)});
+});
+function titleInfo(){
+  $('rTmC').classList.toggle('off',!isLife());
   $('ruleHelp').textContent=isLife()?'まちがえるか、1問の時間切れでライフが1つへる。3つなくなったらおしまい。':`${st.rl}秒でどこまでふやせるか挑戦！ まちがえると2秒へるよ。`;
-  const P=PIECES.find(p=>p[0]===st.pc),R=RULES.find(x=>x[0]===st.rl),T=TIMES.find(x=>x[0]===st.tm);
-  $('cfgT').textContent=P[1]+'・'+R[1]+(isLife()?'・1問'+T[1]:'');
   const r=rec[recKey()];$('hiN').textContent=r?r+'枚':'-';$('hiT').textContent=r?titleOf(r)[1]:'-';
 }
-$('titleS').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.p)st.pc=b.dataset.p;if(b.dataset.t)st.tm=b.dataset.t;if(b.dataset.r)st.rl=b.dataset.r;tone(700,.04);chips()});
-$('cfg').onclick=()=>{tone(700,.04);$('setS').classList.remove('hide')};
+function syncTitle(){titleInfo();Object.keys(REELS).forEach(k=>reelTo(k,false))}
+$('howB').onclick=()=>{tone(700,.04);$('setS').classList.remove('hide')};
 $('setOk').onclick=()=>{tone(900,.04);$('setS').classList.add('hide')};
 $('setS').addEventListener('click',e=>{if(e.target.id==='setS')$('setS').classList.add('hide')});
 $('start').onclick=start;$('rA').onclick=start;
-const toTitle=()=>{playing=false;busy=true;clearInterval(timer);fx.innerHTML='';$('result').classList.add('hide');$('playS').classList.add('hide');chips();$('titleS').classList.remove('hide');window.scrollTo(0,0);document.body.scrollTop=0};
+const toTitle=()=>{playing=false;busy=true;clearInterval(timer);fx.innerHTML='';$('result').classList.add('hide');$('playS').classList.add('hide');$('titleS').classList.remove('hide');syncTitle();window.scrollTo(0,0);document.body.scrollTop=0};
 $('rM').onclick=toTitle;$('toTitle').onclick=toTitle;
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音 ON':'音 OFF'};
-chips();
+syncTitle();
 
 /* ホーム画面に入れたとき、ネットが無くても開けるように (sw.js はネット優先) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
