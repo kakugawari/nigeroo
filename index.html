@@ -28,6 +28,7 @@
       <div class="rcol" id="rTmC"><div class="rlab">1問の時間</div><div class="reel" id="rTm" data-k="tm" role="listbox" aria-label="1問の時間"></div></div>
     </div>
     <button class="play-btn" id="start">あそぶ！</button>
+    <button class="ote-btn glass" id="oteB"><small>対局モード</small>王手になったら負け将棋</button>
   </div>
   <div class="sheet hide" id="recS">
   <div class="setup" role="dialog" aria-label="きろく">
@@ -51,6 +52,53 @@
     </ul>
     <button class="play-btn" id="setOk" style="animation:none;min-height:54px;font-size:20px">とじる</button>
   </div>
+  </div>
+</div>
+
+<!-- 王手になったら負け将棋: えらぶ札 -->
+<div class="sheet hide" id="oteSet">
+  <div class="setup" role="dialog" aria-label="王手になったら負け将棋">
+    <h2>王手になったら負け将棋</h2>
+    <ul>
+      <li>動かし方も持ち駒も、ふつうの将棋と同じ。</li>
+      <li><b>先に王手をかけた方の勝ち。</b>王手されたら、その場で負け！</li>
+      <li>自分から王手になる手は指せないよ。</li>
+    </ul>
+    <div class="pick"><span>相手</span><div class="chips four" id="oLvC"></div></div>
+    <div class="pick" id="oSdW"><span>あなた</span><div class="chips" id="oSdC"></div></div>
+    <div class="rsub" id="oStat"></div>
+    <div class="row"><button class="ghost" id="oSetX">とじる</button><button class="play-btn" id="oGo" style="animation:none;min-height:58px;font-size:20px">対局する</button></div>
+  </div>
+</div>
+
+<!-- 王手になったら負け将棋: 対局 -->
+<div class="wrap hide play ote" id="oteS">
+  <div class="top"><button class="sm" id="oBack">◀ タイトル</button><h1>王手になったら負け将棋</h1></div>
+  <div class="stage">
+    <div class="spot"><img class="king" id="oKing" data-mood="n" src="ch-n.webp" alt="名人" width="320" height="413"></div>
+    <div class="side"><div class="olv" id="oLv"></div><div class="bubble" id="oMsg" aria-live="polite"></div></div>
+  </div>
+  <div class="hand" id="oHandT"></div>
+  <div class="wood" id="oWood">
+    <div class="cols" id="oCols"></div>
+    <div class="rows" id="oRows"></div>
+    <div class="grid" id="oGrid"></div>
+    <div class="fx" id="oFx"></div>
+    <div class="pro hide" id="oPro"><div class="prob" id="oProB"></div></div>
+  </div>
+  <div class="hand" id="oHandB"></div>
+  <div class="row obtn" id="oAct"><button class="ghost" id="oUndo">まった</button><button class="ghost" id="oHint">ヒント</button></div>
+  <button class="play-btn obtn hide" id="oAgain">もう一回</button>
+</div>
+
+<!-- 王手になったら負け将棋: 結果 -->
+<div class="ov hide" id="oteR">
+  <div class="res" role="dialog" aria-label="結果">
+    <img class="rimg" id="oImg" src="ch-over.webp" alt="" width="320" height="413">
+    <div class="ttl"><b id="oT"></b><span id="oSub"></span></div>
+    <div class="grid4"><div><small>手数</small><b id="oN"></b></div><div id="oRecW"><small>これまで</small><b id="oWL"></b></div></div>
+    <div class="row"><button class="ghost" id="oM">タイトルへ</button><button class="ghost" id="oV">盤を見る</button></div>
+    <button class="play-btn" id="oA" style="animation:none;font-size:20px">もう一回</button>
   </div>
 </div>
 
@@ -107,5 +155,7 @@
 
 <script src="./core.js"></script>
 <script src="./app.js"></script>
+<script src="./ote-core.js"></script>
+<script src="./ote.js"></script>
 </body>
 </html>
