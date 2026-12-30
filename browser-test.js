@@ -187,6 +187,8 @@ async function run() {
     // あそぶ → 3・2・1 のあと王手
     await g.locator('#start').tap();
     await g.waitForFunction(() => window.__app.state().playing && !window.__app.state().busy, null, { timeout: 6000 });
+    // 絵を切りかえた直後は幅が 0 のことがあるので、読みこみを待ってから見る
+    await g.waitForFunction(() => document.getElementById('king').naturalWidth > 0, null, { timeout: 4000 }).catch(() => {});
     const p0 = await g.evaluate(() => {
       const s = window.__app.state();
       const king = document.getElementById('king');
@@ -247,6 +249,94 @@ async function run() {
     await g.locator('#toTitle').tap();
     ok(await g.locator('#titleS').isVisible(), 'タイトルへ戻れる');
     await big.close();
+
+    // ------------------------------------------------ 王手になったら負け将棋
+    section('王手になったら負け将棋 (430x932)');
+    const oc = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const o = await oc.newPage();
+    o.on('pageerror', (e) => errors.push('負け将棋: ' + e.message));
+    o.on('console', (m) => { if (m.type() === 'error') errors.push('負け将棋: ' + m.text()); });
+    // 前の版の記録が残っていても、消えないこと・こわれた記録でも開けること
+    await o.addInitScript(() => { if (!localStorage.getItem('nigero-v1')) { localStorage.setItem('nigero-v1', '{"kaku-life-15":7}'); localStorage.setItem('nigero-ote', '{こわれた'); } });
+    await o.goto(URL, { waitUntil: 'load' });
+    const btn = await o.evaluate(() => { const r = document.getElementById('oteB').getBoundingClientRect(); return { b: r.bottom, h: r.height }; });
+    ok(btn.b + 34 <= 932 && btn.h >= 44, `入口のボタンが画面に収まる (下端 ${Math.round(btn.b)} + 安全域 34)`);
+    const S = () => o.evaluate(() => window.__ote.state());
+    const tapSq = (s, d) => o.evaluate(() => window.__ote.state().me).then((me) => { const i = (d - 1) * 9 + 9 - s; return o.locator(`#oGrid .c[data-i="${me > 0 ? i : 80 - i}"]`).tap(); });
+    const open = async (lv, sd) => { await o.locator('#oteB').tap(); await o.locator(`#oLvC [data-v="${lv}"]`).tap(); if (lv !== 'two') await o.locator(`#oSdC [data-v="${sd}"]`).tap(); await o.locator('#oGo').tap(); };
+
+    await open('two');
+    const lay = await o.evaluate(() => ({ b: document.getElementById('oAct').getBoundingClientRect().bottom, w: document.documentElement.scrollWidth, kin: document.querySelectorAll('#oGrid .pc').length }));
+    ok(lay.b + 59 + 34 <= 932 && lay.w <= 430, `対局画面が 1 画面に収まる (下端 ${Math.round(lay.b)} + 安全域 93)`);
+    ok(lay.kin === 40, `駒が 40 枚ならぶ (${lay.kin})`);
+    await tapSq(7, 7); await tapSq(7, 6);
+    await tapSq(3, 3); await tapSq(3, 4);
+    ok((await S()).moves.length === 2, 'ふたりで交互に指せる');
+    await o.locator('#oHint').tap();
+    ok(/チャンス/.test(await o.locator('#oMsg').textContent()), 'ヒントが、王手できることを教える');
+    await tapSq(8, 8); await tapSq(3, 3);
+    ok(await o.locator('#oPro').isVisible(), '成るかどうかをきく');
+    await o.locator('#oProB button').first().tap();
+    const w1 = await o.evaluate(() => ({ p: window.__ote.state().playing, ln: document.querySelectorAll('#oBeam path').length }));
+    ok(!w1.p && w1.ln === 1, `王手をかけた瞬間に終わり、王手の線が出る (線 ${w1.ln})`);
+    await o.locator('#oteR').waitFor({ state: 'visible' });
+    ok(/先手の勝ち/.test(await o.locator('#oT').textContent()), `結果が出る (${await o.locator('#oT').textContent()})`);
+    await o.evaluate(() => document.fonts.load('20px Koma', 'と馬龍全杏圭'));
+    ok(await o.evaluate(() => document.fonts.check('20px Koma', 'と馬龍全杏圭')), '成り駒の字が読みこめる');
+    await o.locator('#oV').tap();
+    ok(await o.locator('#oAgain').isVisible() && !(await o.locator('#oAct').isVisible()), '盤を見たあと、もう一回が押せる');
+    await o.locator('#oAgain').tap();
+    ok((await S()).moves.length === 0, 'もう一回で、はじめの形にもどる');
+
+    // 自分から王手になる手は指せず、わけの線が出る (玉の前の金を横へよけると、飛車が通る)
+    await o.evaluate(() => { const g = window.__ote.g(); g.b.fill(0); g.b[76] = 8; g.b[3] = -8; g.b[67] = 5; g.b[13] = -7; g.king[-1] = 3; g.rehash(); });
+    await tapSq(5, 8); await o.evaluate(() => 0);
+    await tapSq(4, 8);
+    const sui = await o.evaluate(() => ({ n: window.__ote.state().moves.length, ln: document.querySelectorAll('#oBeam path.r').length, t: document.getElementById('oMsg').textContent }));
+    ok(sui.n === 0 && sui.ln === 1 && /王手になって/.test(sui.t), `自分から王手になる手は止められ、赤い線が出る (${sui.t})`);
+    await o.locator('#oBack').tap();
+    ok(JSON.parse(await o.evaluate(() => localStorage.getItem('nigero-v1')))['kaku-life-15'] === 7, '前の版の記録が消えない');
+    await oc.close();
+
+    // 相手と指す: 後手をえらぶと相手から指し、終わるまで指せる。まった・タイトルへもどる
+    const o2c = await browser.newContext({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });
+    const q = await o2c.newPage();
+    q.on('pageerror', (e) => errors.push('負け将棋2: ' + e.message));
+    q.on('console', (m) => { if (m.type() === 'error') errors.push('負け将棋2: ' + m.text()); });
+    await q.goto(URL, { waitUntil: 'load' });
+    await q.locator('#oteB').tap(); await q.locator('#oLvC [data-v="normal"]').tap(); await q.locator('#oSdC [data-v="-1"]').tap(); await q.locator('#oGo').tap();
+    const mine = () => q.waitForFunction(() => { const s = window.__ote.state(); return !s.playing || (!s.think && s.turn === s.me); }, null, { timeout: 15000 });
+    await mine();
+    ok(await q.evaluate(() => window.__ote.state().moves.length === 1 && document.querySelector('#oGrid .c[data-i="76"] .pc.k:not(.en)') !== null), '後手をえらぶと相手から指し、自分の王が手前にある');
+    let undone = false, plies = 0;
+    for (let i = 0; i < 150; i++) {
+      await mine();
+      const mv = await q.evaluate(() => {
+        const s = window.__ote.state(); if (!s.playing) return null;
+        const g = window.__ote.g(), L = g.legal(), calm = L.filter((m) => { g.make(m); const c = g.isCheck(); g.unmake(); return !c; });
+        const P = calm.length ? calm : L; return P[(s.moves.length * 37) % P.length]; // いつも同じ駒ばかり動かすと終わらない
+      });
+      if (mv === null) break;
+      const f = (mv >> 7) & 127, z = mv & 127;
+      if (f > 81) await q.locator(`#oHandB [data-t="${f - 81}"]`).tap(); else await q.locator(`#oGrid .c[data-i="${80 - f}"]`).tap();
+      await q.locator(`#oGrid .c[data-i="${80 - z}"]`).tap();
+      if (await q.locator('#oPro').isVisible()) await q.locator('#oProB button').first().tap();
+      plies++;
+      if (!undone && i === 1) { // 相手が考えている最中に「まった」
+        undone = true; await q.locator('#oUndo').tap(); await q.waitForTimeout(1500);
+        const n = await q.evaluate(() => window.__ote.state());
+        ok(n.moves.length === 3 && n.turn === n.me && !n.think, `相手が考えている最中のまったで、自分の番にもどる (${n.moves.length} 手)`);
+      }
+    }
+    const fin = await q.evaluate(() => ({ s: window.__ote.state(), r: localStorage.getItem('nigero-ote') }));
+    ok(!fin.s.playing && /normal/.test(fin.r), `相手と最後まで指せて、勝ち負けがのこる (${plies} 回指した / ${fin.r})`);
+    await q.locator('#oteR').waitFor({ state: 'visible' });
+    await q.locator('#oM').tap();
+    ok(await q.locator('#titleS').isVisible() && !(await q.locator('#oteS').isVisible()), 'タイトルへもどれる');
+    await q.locator('#start').tap();
+    await q.waitForFunction(() => window.__app.state().playing, null, { timeout: 6000 });
+    ok(true, 'もどったあと、もとのゲームも遊べる');
+    await o2c.close();
 
     // ------------------------------------------------ 明るい画面・暗い画面
     section('明るい画面と暗い画面');

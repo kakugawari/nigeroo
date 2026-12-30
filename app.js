@@ -192,5 +192,7 @@ syncTitle();
 
 /* ホーム画面に入れたとき、ネットが無くても開けるように (sw.js はネット優先) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+/* もう 1 つのモード (ote.js) に貸すもの */
+window.__ui={tone,fan,good,bad,confetti,toTitle};
 window.__app={state:()=>({n,life,cleared,esc,miss,combo,playing,busy,K,B}),makeBoard};
 }
